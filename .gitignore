@@ -15,3 +15,17 @@ wheels/
 .pytest_cache/
 htmlcov/
 coverage.xml
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Local credentials
+*.pem
+*.key
+credentials.json
+secrets.json
+
+# macOS
+.DS_Store
