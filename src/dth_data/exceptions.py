@@ -34,3 +34,11 @@ class ArticleNotFoundError(APIRequestError):
 
 class InvalidResponseError(DTHDataError):
     """An API response failed validation."""
+
+
+class MissingArticlesError(DTHDataError):
+    """Raised when one or more requested articles are missing."""
+
+    def __init__(self, article_ids: list[int]) -> None:
+        self.article_ids = article_ids
+        super().__init__(f"Articles not returned: {article_ids}")
