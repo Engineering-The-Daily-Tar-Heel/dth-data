@@ -23,13 +23,14 @@ _MAX_BATCH_SIZE = 100
 class SNOClient:
     def __init__(
         self,
-        base_url: str = "https://dailytarheel.com/wp-json/wp/v2/",
-        timeout: float = 15.0,
+        *,
+        transport: httpx.BaseTransport | None = None,
     ) -> None:
         self._client = httpx.Client(
-            base_url=base_url,
-            timeout=timeout,
+            base_url="https://dailytarheel.com/wp-json/wp/v2/",
+            timeout=15.0,
             follow_redirects=True,
+            transport=transport,
         )
 
     def __enter__(self) -> Self:
