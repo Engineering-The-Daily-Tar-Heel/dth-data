@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
-from dth_data.integrations.sno.parser import (
+from dth_data.integrations.sno.parsers.articles import (
     _parse_authors,
     _parse_datetime,
     _parse_image,
@@ -10,7 +10,7 @@ from dth_data.integrations.sno.parser import (
     parse_article,
     parse_article_summary,
 )
-from dth_data.integrations.sno.schemas import (
+from dth_data.integrations.sno.schemas.articles import (
     RenderedField,
     SNOArticle,
     SNOFeaturedMedia,

@@ -9,7 +9,7 @@ from dth_data.models import (
 )
 from dth_data.utils.html import html_to_text, sanitize_html
 
-from .schemas import (
+from ..schemas.articles import (
     SNOArticle,
     SNOFeaturedMedia,
     SNOMetadata,

@@ -1,0 +1,44 @@
+{
+  "generated_at": "2027-01-02T00:30:00-05:00",
+  "view_days": 7,
+  "published_days": 30,
+  "count": 2,
+  "stories": [
+    {
+      "id": 42,
+      "rank": 1,
+      "views": 987654,
+      "comments": 23,
+      "title": "Arts &amp; culture",
+      "deck": "  <b>Weekend guide</b>  ",
+      "excerpt": "<p>Music &amp; dance</p>",
+      "date": "2026-12-26T19:45:00-05:00",
+      "url": "https://example.org/42/",
+      "authors": [
+        {"id": 9, "name": " Avery Lane ", "title": "Staff Writer", "url": "https://example.org/avery/", "photo": null},
+        {"name": "Sam Lee"}
+      ],
+      "image": {
+        "id": 100,
+        "url": "https://example.org/full.jpg",
+        "alt": "A stage",
+        "caption": "<p>Opening night</p>",
+        "photographers": [{"name": " Pat Hill "}, {"name": " "}, {"name": "Max Park"}],
+        "sizes": {
+          "large": {"url": "https://example.org/lg.jpg", "width": 1200, "height": 800},
+          "original": {"url": "https://example.org/full.jpg", "width": 1800, "height": 1200},
+          "small": {"url": "https://example.org/sm.jpg", "width": 600, "height": 400}
+        }
+      }
+    },
+    {
+      "id": 87,
+      "rank": 2,
+      "views": 123456,
+      "title": "Campus roundup",
+      "date": "2027-01-01T16:00:00Z",
+      "url": "https://example.org/87/",
+      "image": null
+    }
+  ]
+}

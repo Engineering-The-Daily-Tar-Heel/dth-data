@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from dth_data.integrations.sno.schemas import SNOArticle
+from dth_data.integrations.sno.schemas.articles import SNOArticle
 
 
 @pytest.mark.parametrize(

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from dth_data.integrations.sno.schemas import SNOArticle
+from dth_data.integrations.sno.schemas.articles import SNOArticle
 
 
 @pytest.fixture
