@@ -908,3 +908,176 @@ def test_article_summaries_missing_non_strict(sno_article_raw):
 
     assert list(summaries) == [1]
     assert isinstance(summaries[1], ArticleSummary)
+
+# -------------------------------------------------------------------
+# Latest article retrieval
+# -------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("fetch", "model"),
+    [
+        (SNOClient.get_latest_articles, Article),
+        (SNOClient.get_latest_article_summaries, ArticleSummary),
+    ],
+)
+@pytest.mark.parametrize(
+    ("kwargs", "limit", "page"),
+    [
+        ({}, 10, 1),
+        ({"limit": 3, "page": 2}, 3, 2),
+        ({"limit": 1}, 1, 1),
+        ({"limit": 100}, 100, 1),
+    ],
+)
+def test_latest_posts(sno_article_raw, fetch, model, kwargs, limit, page):
+    requests = []
+    ids = [103, 101, 102][:limit]
+
+    def handler(request):
+        requests.append(request)
+
+        return httpx.Response(
+            200,
+            json=[
+                make_article(sno_article_raw, i)
+                for i in ids
+            ],
+        )
+
+    with make_client(handler) as client:
+        articles = fetch(client, **kwargs)
+
+    assert len(requests) == 1
+
+    request = requests[0]
+
+    assert request.method == "GET"
+    assert request.url.path == "/wp-json/wp/v2/posts"
+
+    assert dict(request.url.params) == {
+        "per_page": str(limit),
+        "page": str(page),
+        "orderby": "date",
+        "order": "desc",
+        "status": "publish",
+        "_embed": "wp:featuredmedia,wp:term",
+    }
+
+    assert isinstance(articles, list)
+    assert [a.id for a in articles] == [str(i) for i in ids]
+    assert all(type(a) is model for a in articles)
+
+
+@pytest.mark.parametrize(
+    "fetch",
+    [
+        SNOClient.get_latest_articles,
+        SNOClient.get_latest_article_summaries,
+    ],
+)
+def test_latest_empty_response(fetch):
+    with make_client(
+        lambda request: httpx.Response(200, json=[])
+    ) as client:
+        assert fetch(client) == []
+
+@pytest.mark.parametrize(
+    "fetch",
+    [
+        SNOClient.get_latest_articles,
+        SNOClient.get_latest_article_summaries,
+    ],
+)
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("limit", -1),
+        ("limit", 0),
+        ("limit", 101),
+        ("page", 0),
+        ("page", -1),
+    ],
+)
+def test_latest_invalid_arguments(fetch, field, value):
+    def handler(request):
+        pytest.fail(
+            "Invalid arguments should never reach WordPress"
+        )
+
+    with (
+        make_client(handler) as client,
+        pytest.raises(ValueError, match=field),
+    ):
+        fetch(client, **{field: value})
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        b"invalid json",
+        b"{}",
+        b'[{"id":"bad"}]',
+    ],
+)
+def test_latest_invalid_response(body):
+    def handler(request):
+        return httpx.Response(
+            200,
+            content=body,
+        )
+
+    with (
+        make_client(handler) as client,
+        pytest.raises(InvalidResponseError),
+    ):
+        client.get_latest_articles()
+
+
+def test_latest_partial_failure(sno_article_raw):
+    def handler(request):
+        return httpx.Response(
+            200,
+            json=[
+                sno_article_raw,
+                {},
+            ],
+        )
+
+    with (
+        make_client(handler) as client,
+        pytest.raises(InvalidResponseError),
+    ):
+        client.get_latest_article_summaries()
+
+
+@pytest.mark.parametrize(
+    "status",
+    [400, 429, 503],
+)
+def test_latest_http_error(status):
+    def handler(request):
+        return httpx.Response(status)
+
+    with (
+        make_client(handler) as client,
+        pytest.raises(APIRequestError) as exc,
+    ):
+        client.get_latest_articles()
+
+    assert exc.value.status_code == status
+
+
+def test_latest_timeout():
+    def handler(request):
+        raise httpx.ReadTimeout(
+            "Timed out",
+            request=request,
+        )
+
+    with (
+        make_client(handler) as client,
+        pytest.raises(APITimeoutError),
+    ):
+        client.get_latest_article_summaries()
+

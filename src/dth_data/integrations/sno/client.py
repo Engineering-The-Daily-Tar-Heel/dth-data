@@ -18,7 +18,7 @@ from .parser import parse_article, parse_article_summary
 from .schemas import SNOArticle
 
 _ARTICLE_LIST_ADAPTER = TypeAdapter(list[SNOArticle])
-_MAX_BATCH_SIZE = 100
+_MAX_POSTS_PER_PAGE_ = 100
 
 class SNOClient:
     def __init__(
@@ -47,10 +47,31 @@ class SNOClient:
     def close(self) -> None:
         self._client.close()
 
+    def _query_posts(
+        self,
+        params: dict[str, str | int],
+    ) -> list[SNOArticle]:
+        response = self._request(
+            "posts",
+            params={
+                **params,
+                "_embed": "wp:featuredmedia,wp:term",
+            },
+        )
+
+        try:
+            return _ARTICLE_LIST_ADAPTER.validate_json(
+                response.content
+            )
+        except ValidationError as error:
+            raise InvalidResponseError(
+                "Invalid SNO posts response"
+            ) from error
+
     def _request(
-    self,
-    endpoint: str,
-    params: dict[str, str | int],
+        self,
+        endpoint: str,
+        params: dict[str, str | int],
     ) -> httpx.Response:
         try:
             response = self._client.get(
@@ -118,25 +139,15 @@ class SNOClient:
 
         articles: dict[int, SNOArticle] = {}
 
-        for batch in batched(unique_ids, _MAX_BATCH_SIZE):
-            response = self._request(
-                "posts",
-                params={
+
+        for batch in batched(unique_ids, _MAX_POSTS_PER_PAGE_):
+            results = self._query_posts(
+                {
                     "include": ",".join(map(str, batch)),
                     "orderby": "include",
                     "per_page": len(batch),
-                    "_embed": "wp:featuredmedia,wp:term",
-                },
+                }
             )
-
-            try:
-                results = _ARTICLE_LIST_ADAPTER.validate_json(
-                    response.content
-                )
-            except ValidationError as error:
-                raise InvalidResponseError(
-                    f"Invalid SNO response for batch {batch}"
-                ) from error
 
             for article in results:
                 articles[article.id] = article
@@ -152,6 +163,29 @@ class SNOClient:
                 raise MissingArticlesError(missing_ids)
 
         return articles
+    def _fetch_latest_articles(
+        self,
+        *,
+        limit: int = 10,
+        page: int = 1,
+    ) -> list[SNOArticle]:
+        if not 1 <= limit <= _MAX_POSTS_PER_PAGE_:
+            raise ValueError(
+                f"limit must be between 1 and {_MAX_POSTS_PER_PAGE_}"
+            )
+
+        if page < 1:
+            raise ValueError("page must be at least 1")
+
+        return self._query_posts(
+            {
+                "per_page": limit,
+                "page": page,
+                "orderby": "date",
+                "order": "desc",
+                "status": "publish",
+            }
+        )
 
     def get_articles(
         self,
@@ -184,3 +218,36 @@ class SNOClient:
             article_id: parse_article_summary(article)
             for article_id, article in articles.items()
         }
+
+    def get_latest_articles(
+        self,
+        *,
+        limit: int = 10,
+        page: int = 1,
+    ) -> list[Article]:
+        articles = self._fetch_latest_articles(
+            limit=limit,
+            page=page,
+        )
+
+        return [
+            parse_article(article)
+            for article in articles
+        ]
+
+    def get_latest_article_summaries(
+        self,
+        *,
+        limit: int = 10,
+        page: int = 1,
+    ) -> list[ArticleSummary]:
+        articles = self._fetch_latest_articles(
+            limit=limit,
+            page=page,
+        )
+
+        return [
+            parse_article_summary(article)
+            for article in articles
+        ]
+
