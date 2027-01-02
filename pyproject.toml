@@ -1,6 +1,6 @@
 [project]
 name = "dth-data"
-version = "0.2.0"
+version = "0.2.1"
 description = "Shared data retrieval, validation, and normalization library for The Daily Tar Heel."
 readme = "README.md"
 authors = [

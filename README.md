@@ -10,13 +10,13 @@ Requires Python 3.12 or newer.
 From your project's root directory:
 
 ```bash
-uv add git+https://github.com/Engineering-The-Daily-Tar-Heel/dth-data.git --tag v0.2.0
+uv add git+https://github.com/Engineering-The-Daily-Tar-Heel/dth-data.git --tag v0.2.1
 ```
 
 ### Using pip
 
 ```bash
-pip install "dth-data @ git+https://github.com/Engineering-The-Daily-Tar-Heel/dth-data.git@v0.2.0"
+pip install "dth-data @ git+https://github.com/Engineering-The-Daily-Tar-Heel/dth-data.git@v0.2.1"
 ```
 
 ### Verifying installation
