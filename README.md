@@ -1,6 +1,43 @@
 # dth-data
 
 Python tools for retrieving and normalizing articles from The Daily Tar Heel. Use the same article previews for a latest feed, a curated collection or a trending list. Fetch the full story when you need its HTML.
+## Installation
+
+Requires Python 3.12 or newer.
+
+### Using uv (recommended)
+
+From your project's root directory:
+
+```bash
+uv add git+https://github.com/Engineering-The-Daily-Tar-Heel/dth-data.git --tag v0.2.0
+```
+
+### Using pip
+
+```bash
+pip install "dth-data @ git+https://github.com/Engineering-The-Daily-Tar-Heel/dth-data.git@v0.2.0"
+```
+
+### Verifying installation
+
+```python
+from dth_data import SNOClient
+
+with SNOClient() as client:
+    articles = client.get_latest_article_summaries(limit=5)
+
+    for article in articles:
+        print(article.title)
+```
+
+### Versioning
+
+We recommend pinning dependencies to a specific release tag
+to ensure reproducible builds and prevent unexpected changes.
+
+Available versions can be found on the
+[GitHub Tags page](https://github.com/Engineering-The-Daily-Tar-Heel/dth-data/tags).
 
 ## Set up a local checkout
 
